@@ -193,13 +193,37 @@ const CardsSlider: React.FC = () => {
 
   const handleDown = () => {
     setWindowDirection(1);
-    setWindowStart((prev) => Math.min(cards.length - VISIBLE_THUMBNAILS, prev + 1));
+    setWindowStart((prev) => Math.min(Math.max(0, cards.length - VISIBLE_THUMBNAILS), prev + 1));
   };
 
   const handleSelect = (index: number) => {
     if (index === activeIndex) return;
     setDirection(index > activeIndex ? 1 : -1);
     setActiveIndex(index);
+  };
+
+  // Կենտրոնական քարտի վրա ամեն click անելիս անցնում է հաջորդ քարտին,
+  // իսկ վերջինին հասնելուց հետո վերադառնում է 1-ին քարտին
+  const handleCardClick = () => {
+    if (cards.length <= 1) return;
+
+    const isLastCard = activeIndex === cards.length - 1;
+    const nextIndex = isLastCard ? 0 : activeIndex + 1;
+
+    setDirection(1);
+    setActiveIndex(nextIndex);
+
+    const maxStart = Math.max(0, cards.length - VISIBLE_THUMBNAILS);
+    const targetWindowStart = clamp(
+      nextIndex - Math.floor(VISIBLE_THUMBNAILS / 2),
+      0,
+      maxStart
+    );
+
+    if (targetWindowStart !== windowStart) {
+      setWindowDirection(targetWindowStart > windowStart ? 1 : -1);
+      setWindowStart(targetWindowStart);
+    }
   };
 
   if (loading) {
@@ -349,8 +373,10 @@ const CardsSlider: React.FC = () => {
                 initial="enter"
                 animate="center"
                 exit="exit"
+                onClick={handleCardClick}
+                whileTap={{ scale: 0.97 }}
                 style={{ transformPerspective: 1000 }}
-                className="relative"
+                className="relative cursor-pointer"
               >
                 {/* Անընդհատ թեթև «լողալը» */}
                 <motion.div

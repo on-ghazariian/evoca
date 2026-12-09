@@ -3,6 +3,7 @@ import Slider from "../components/slider";
 import BiometricSection from "../components/face";
 import EvocaBestSection from "../components/bestOfEvoca";
 import CardsSlider from "../components/slider/CardsSlider";
+import Hashvich from "../components/calculate/hashvich";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <BiometricSection/>
       <EvocaBestSection/>
       <CardsSlider/>
+      <Hashvich/>
 
     </>
   );
