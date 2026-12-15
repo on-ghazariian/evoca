@@ -5,6 +5,7 @@ import { MobileMenu } from './Mobilemenu';
 
 export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
+  const lastScrollY = useRef(0);
   const [isSticky, setIsSticky] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -12,19 +13,45 @@ export default function Header() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
+    lastScrollY.current = Math.max(0, window.scrollY);
+
     const handleScroll = () => {
-      // Բարձրությունը չափվում է ամեն անգամ, ուստի պատուհանի չափը փոխելիս (TopHeader-ը
-      // թաքնվում/երևում է) fixed բարը ճիշտ պահին է հայտնվում
+      const currentScrollY = Math.max(0, window.scrollY);
       const headerHeight = headerRef.current?.offsetHeight ?? 0;
-      setIsSticky(window.scrollY > headerHeight);
+
+      if (currentScrollY <= headerHeight) {
+        setIsSticky(false);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      if (Math.abs(currentScrollY - lastScrollY.current) < 4) {
+        return;
+      }
+
+      if (currentScrollY > lastScrollY.current) {
+        // Ներքև scroll անելիս՝ մնում է
+        setIsSticky(true);
+      } else {
+        // Վերև scroll անելիս՝ թաքնվում է
+        setIsSticky(false);
+      }
+
+      lastScrollY.current = currentScrollY;
     };
 
-    handleScroll();
+    const handleResize = () => {
+      const headerHeight = headerRef.current?.offsetHeight ?? 0;
+      if (window.scrollY <= headerHeight) {
+        setIsSticky(false);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
+    window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
@@ -36,7 +63,7 @@ export default function Header() {
         <BottomHeader onMenuClick={openMenu} />
       </header>
 
-      {/* Fixed կրկնօրինակը՝ երևում է միայն scroll անելուց հետո */}
+      {/* Fixed կրկնօրինակը՝ երևում է ներքև scroll անելիս, թաքնվում է վերև scroll անելիս */}
       <div
         className={`fixed top-0 left-0 z-50 w-full bg-white shadow-md transition-transform duration-300 ${
           isSticky ? 'translate-y-0' : '-translate-y-full'
